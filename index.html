@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caregiver Companion</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- type="module" lets the JS files import from each other.
+       Modules need a local server: open this with VS Code's Live Server, not by double-clicking. -->
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Caregiver Companion</h1>
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-tab="calendar" type="button">Calendar</button>
+      <button class="tab" data-tab="log" type="button">Daily log</button>
+      <button class="tab" data-tab="summary" type="button">Doctor summary</button>
+      <button class="tab" data-tab="reminders" type="button">Reminders</button>
+      <button class="tab" data-tab="info" type="button">Info</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ CALENDAR ============ -->
+    <section id="tab-calendar" class="panel">
+      <div class="calendar-header">
+        <button id="prev-month" class="icon-btn" type="button" aria-label="Previous month">‹</button>
+        <h2 id="month-label"></h2>
+        <button id="next-month" class="icon-btn" type="button" aria-label="Next month">›</button>
+      </div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+      <p class="hint">Tap a day to view or add that day's log. Days with a dot already have an entry.</p>
+    </section>
+
+    <!-- ============ DAILY LOG ============ -->
+    <section id="tab-log" class="panel" hidden>
+      <h2 id="log-date"></h2>
+      <form id="log-form" class="card">
+        <label class="field">
+          <span>Sleep last night: <output id="sleep-out"></output></span>
+          <input id="sleep" type="range" min="0" max="14" step="0.5" />
+        </label>
+
+        <label class="field">
+          <span>Patient's mood: <output id="mood-patient-out"></output></span>
+          <input id="mood-patient" type="range" min="1" max="5" step="1" />
+        </label>
+
+        <label class="field">
+          <span>Caregiver's mood: <output id="mood-caregiver-out"></output></span>
+          <input id="mood-caregiver" type="range" min="1" max="5" step="1" />
+        </label>
+
+        <div class="field">
+          <span>Missed medication doses</span>
+          <div class="counter">
+            <button id="meds-minus" class="icon-btn" type="button" aria-label="Decrease">−</button>
+            <input id="missed-meds" type="number" min="0" value="0" aria-label="Missed doses" />
+            <button id="meds-plus" class="icon-btn" type="button" aria-label="Increase">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Forgotten or lost skills today</span>
+          <div class="skill-row">
+            <input id="skill-input" type="text" list="skill-suggestions" placeholder="e.g. Using the TV remote" />
+            <button id="skill-add" class="btn secondary" type="button">Add</button>
+          </div>
+          <datalist id="skill-suggestions"></datalist>
+          <ul id="skill-list" class="chips"></ul>
+        </div>
+
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="notes" rows="3" placeholder="Anything else worth remembering about today"></textarea>
+        </label>
+
+        <div class="actions">
+          <button class="btn" type="submit">Save entry</button>
+          <button id="log-delete" class="btn danger" type="button" hidden>Delete entry</button>
+          <span id="log-status" class="status" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ DOCTOR SUMMARY ============ -->
+    <section id="tab-summary" class="panel" hidden>
+      <h2>Summary for the doctor</h2>
+      <div class="range-buttons no-print">
+        <button class="btn secondary range active" data-days="7" type="button">Last 7 days</button>
+        <button class="btn secondary range" data-days="30" type="button">Last 30 days</button>
+        <button class="btn secondary range" data-days="90" type="button">Last 90 days</button>
+      </div>
+      <div id="summary-content" class="card"></div>
+      <div class="actions no-print">
+        <button id="print-summary" class="btn" type="button">Print summary</button>
+      </div>
+    </section>
+
+    <!-- ============ REMINDERS ============ -->
+    <section id="tab-reminders" class="panel" hidden>
+      <h2>Daily reminders</h2>
+      <form id="reminder-form" class="card reminder-form">
+        <input id="reminder-time" type="time" required aria-label="Time" />
+        <input id="reminder-label" type="text" placeholder="e.g. Donepezil 10 mg" required aria-label="Reminder" />
+        <select id="reminder-category" aria-label="Category">
+          <option value="medication">Medication</option>
+          <option value="hydration">Hydration</option>
+          <option value="diet">Diet</option>
+          <option value="exercise">Movement</option>
+        </select>
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <ul id="reminder-list" class="reminder-list"></ul>
+      <p class="hint">For now these show in the app only. Phone notifications come later, once there's a backend or service worker.</p>
+    </section>
+
+    <!-- ============ INFO ============ -->
+    <section id="tab-info" class="panel" hidden>
+      <h2>Information</h2>
+      <p class="hint">Placeholder content. Replace with material your team has curated from trusted sources.</p>
+
+      <article class="card">
+        <h3>Support for you</h3>
+        <p>The Alzheimer's Association runs a free 24/7 helpline for caregivers: <strong>1-800-272-3900</strong>.</p>
+        <p><a href="https://www.alz.org/help-support/caregiving" target="_blank" rel="noopener">Alzheimer's Association caregiving resources</a></p>
+      </article>
+
+      <article class="card">
+        <h3>Caregiver wellbeing tips</h3>
+        <ul>
+          <li>Placeholder tip: take short breaks when another person can cover.</li>
+          <li>Placeholder tip: ask about local respite care options.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer no-print">
+    <button id="load-sample" class="link-btn" type="button">Load sample data (for testing)</button>
+    <button id="clear-data" class="link-btn" type="button">Clear all data</button>
+  </footer>
+</body>
+</html>

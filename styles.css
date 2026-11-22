@@ -1,0 +1,218 @@
+/* styles.css — kept simple on purpose. Change the variables below to restyle the whole app. */
+
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --text: #24292f;
+  --muted: #6b7178;
+  --border: #e2e0da;
+  --primary: #3b6e8f;
+  --primary-soft: #e3eef5;
+  --danger: #b3412e;
+  --accent: #d98e2b;   /* entry dots, "next up" highlight */
+  --radius: 10px;
+  font-size: 17px;     /* slightly large: caregivers are often tired and on a phone */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* ---------- Header and tabs ---------- */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.app-header h1 { margin: 0 0 8px; font-size: 1.25rem; }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab {
+  border: none;
+  background: none;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+main { max-width: 720px; margin: 0 auto; padding: 16px; }
+h2 { font-size: 1.2rem; margin: 8px 0 16px; }
+h3 { font-size: 1rem; margin: 16px 0 8px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.hint { color: var(--muted); font-size: 0.9rem; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+.btn.secondary { background: var(--primary-soft); color: var(--primary); }
+.btn.secondary.active { background: var(--primary); color: #fff; }
+.btn.danger { background: none; color: var(--danger); border: 1px solid var(--danger); }
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 50%;
+  font-size: 1.3rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.icon-btn.small { width: 30px; height: 30px; font-size: 1rem; }
+
+.link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.85rem; }
+
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.status { color: var(--primary); font-weight: 600; }
+
+/* ---------- Calendar ---------- */
+.calendar-header { display: flex; align-items: center; justify-content: space-between; }
+.calendar-header h2 { margin: 0; }
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 16px 0;
+}
+.weekday { text-align: center; font-size: 0.8rem; color: var(--muted); }
+
+.day {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.day:hover { border-color: var(--primary); }
+.day.today { border: 2px solid var(--primary); font-weight: 700; }
+.day.future { color: var(--muted); }
+.day.has-entry::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- Log form ---------- */
+.field { display: block; margin-bottom: 20px; }
+.field > span { display: block; margin-bottom: 6px; font-weight: 600; }
+.field output { font-weight: 400; color: var(--primary); }
+input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+input[type="text"], input[type="number"], input[type="time"], textarea, select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+textarea { width: 100%; resize: vertical; }
+
+.counter { display: flex; align-items: center; gap: 10px; }
+.counter input { width: 70px; text-align: center; }
+
+.skill-row { display: flex; gap: 8px; }
+.skill-row input { flex: 1; min-width: 0; }
+
+.chips { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 4px 6px 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.chip button { border: none; background: none; color: inherit; font-size: 1.1rem; cursor: pointer; }
+
+/* ---------- Summary ---------- */
+.range-buttons { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.summary-range { color: var(--muted); margin-top: 0; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.stats div { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.stats dt { font-size: 0.85rem; color: var(--muted); }
+.stats dd { margin: 2px 0 0; font-weight: 600; }
+.skills-table { width: 100%; border-collapse: collapse; }
+.skills-table th, .skills-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+
+/* ---------- Reminders ---------- */
+.reminder-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.reminder-form #reminder-label { flex: 1; min-width: 160px; }
+
+.reminder-list { list-style: none; padding: 0; margin: 0; }
+.reminder {
+  display: grid;
+  grid-template-columns: 80px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.reminder.cat-hydration { border-left-color: #4a90b8; }
+.reminder.cat-diet { border-left-color: #6a9a4b; }
+.reminder.cat-exercise { border-left-color: #8a6bb0; }
+.reminder.past { opacity: 0.55; }
+.reminder.next { box-shadow: 0 0 0 2px var(--accent); }
+.reminder.next .tag { background: var(--accent); color: #fff; }
+.reminder-time { font-weight: 700; }
+.tag { font-size: 0.75rem; background: var(--bg); padding: 2px 8px; border-radius: 999px; }
+.empty { color: var(--muted); }
+
+.app-footer { text-align: center; padding: 24px; display: flex; gap: 16px; justify-content: center; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 480px) {
+  .tab { padding: 10px 7px; font-size: 0.85rem; }
+  .stats { grid-template-columns: 1fr; }
+  .reminder { grid-template-columns: 70px 1fr auto; }
+  .reminder .tag { display: none; }
+}
+
+/* ---------- Printing the doctor summary ---------- */
+@media print {
+  .app-header, .no-print, .panel:not(#tab-summary) { display: none !important; }
+  #tab-summary { display: block !important; }
+  body { background: #fff; }
+  .card { border: none; padding: 0; }
+}
