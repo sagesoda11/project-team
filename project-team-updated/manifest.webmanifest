@@ -1,0 +1,15 @@
+{
+  "name": "Caregiver Companion",
+  "short_name": "Caregiver",
+  "description": "Medication reminders, daily logs and doctor summaries for caregivers of people with late-stage dementia.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF5E6",
+  "theme_color": "#B8431F",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
