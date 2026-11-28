@@ -1,20 +1,20 @@
 // app.js — starts everything up and handles switching between tabs.
 
-import { initCalendar, renderCalendar } from "./calendar.js";
-import { initLog, openLog } from "./log.js";
-import { initSummary, renderSummary } from "./summary.js";
-import { initReminders, renderReminders } from "./reminders.js";
-import { loadSampleData, clearAllData } from "./data.js";
-import { toDateKey } from "./dates.js";
 
 function showTab(name) {
   for (const btn of document.querySelectorAll(".tab")) {
-    btn.classList.toggle("active", btn.dataset.tab === name);
+    const active = btn.dataset.tab === name;
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
   }
   for (const panel of document.querySelectorAll(".panel")) {
     panel.hidden = panel.id !== `tab-${name}`;
   }
   if (name === "summary") renderSummary(); // always show fresh numbers
+  if (name === "today") renderReminders();
+  if (name === "calendar") renderCalendar();
+  window.scrollTo(0, 0);
 }
 
 // Called whenever an entry is saved or deleted.
@@ -22,6 +22,15 @@ function refreshAll() {
   renderCalendar();
   renderSummary();
 }
+
+// If the browser refuses to save (private mode, storage blocked or full), say so instead of failing silently.
+window.addEventListener("unhandledrejection", (event) => {
+  const banner = document.getElementById("app-error");
+  if (event.reason?.name === "QuotaExceededError" || event.reason?.name === "SecurityError") {
+    banner.textContent = "Couldn't save. Your browser may be blocking site storage (private mode?) or it is full.";
+    banner.hidden = false;
+  }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   for (const btn of document.querySelectorAll(".tab")) {
@@ -38,9 +47,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initLog(refreshAll);
   initSummary();
   initReminders();
+  initLibrary();
   openLog(toDateKey(new Date()));
 
   document.getElementById("load-sample").addEventListener("click", async () => {
+    const hasData = Object.keys(await getAllEntries()).length > 0;
+    if (hasData && !confirm("This replaces everything saved in this browser with made-up sample data. Continue?")) return;
     await loadSampleData();
     refreshAll();
     renderReminders();
@@ -48,10 +60,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("clear-data").addEventListener("click", async () => {
-    if (!confirm("Delete all entries and reminders saved in this browser?")) return;
+    if (!confirm("Delete all entries, reminders and saved items in this browser?")) return;
     await clearAllData();
     refreshAll();
     renderReminders();
     openLog(toDateKey(new Date()));
   });
+
+  // Lets the app be installed on a phone's Home Screen and open without a connection.
+  // (Service workers only run on https, or on localhost while testing.)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 });

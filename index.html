@@ -2,138 +2,196 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#B8431F" />
   <title>Caregiver Companion</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
-  <!-- type="module" lets the JS files import from each other.
-       Modules need a local server: open this with VS Code's Live Server, not by double-clicking. -->
-  <script type="module" src="app.js"></script>
+  <!-- Plain (non-module) scripts, loaded in this order. They share one global scope, so the app
+       works when you double-click index.html AND when it is served from a website. -->
+  <script defer src="dates.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="calendar.js"></script>
+  <script defer src="log.js"></script>
+  <script defer src="summary.js"></script>
+  <script defer src="reminders.js"></script>
+  <script defer src="library.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
   <header class="app-header">
     <h1>Caregiver Companion</h1>
-    <nav class="tabs" aria-label="Main sections">
-      <button class="tab active" data-tab="calendar" type="button">Calendar</button>
-      <button class="tab" data-tab="log" type="button">Daily log</button>
-      <button class="tab" data-tab="summary" type="button">Doctor summary</button>
-      <button class="tab" data-tab="reminders" type="button">Reminders</button>
-      <button class="tab" data-tab="info" type="button">Info</button>
-    </nav>
   </header>
 
+  <div id="app-error" class="error-banner" role="alert" hidden></div>
+
   <main>
+    <!-- ============ TODAY ============ -->
+    <section id="tab-today" class="panel">
+      <p id="today-date" class="today-date"></p>
+      <div id="hero"></div>
+
+      <h2>Today's schedule</h2>
+      <ul id="reminder-list" class="reminder-list"></ul>
+
+      <details class="card add-reminder">
+        <summary>Add a reminder</summary>
+        <form id="reminder-form" class="reminder-form">
+          <input id="reminder-time" type="time" required aria-label="Time" />
+          <input id="reminder-label" type="text" placeholder="e.g. Donepezil 10 mg" required aria-label="Reminder" />
+          <select id="reminder-category" aria-label="Category">
+            <option value="medication">Medication</option>
+            <option value="hydration">Hydration</option>
+            <option value="diet">Diet</option>
+            <option value="exercise">Movement</option>
+          </select>
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <p class="hint">Reminders repeat every day. Only add movement or exercise if the doctor advised it.</p>
+      </details>
+
+      <div class="card alerts">
+        <p id="alerts-status" class="alerts-status"></p>
+        <button id="enable-alerts" class="btn secondary" type="button" hidden>Turn on alerts</button>
+        <p class="hint">Alert text never shows names or medicines, so nothing private appears on a lock screen.</p>
+      </div>
+    </section>
+
     <!-- ============ CALENDAR ============ -->
-    <section id="tab-calendar" class="panel">
+    <section id="tab-calendar" class="panel" hidden>
       <div class="calendar-header">
         <button id="prev-month" class="icon-btn" type="button" aria-label="Previous month">‹</button>
         <h2 id="month-label"></h2>
         <button id="next-month" class="icon-btn" type="button" aria-label="Next month">›</button>
       </div>
       <div id="calendar-grid" class="calendar-grid"></div>
-      <p class="hint">Tap a day to view or add that day's log. Days with a dot already have an entry.</p>
+      <ul class="legend" aria-label="Calendar key">
+        <li><span class="legend-dot"></span> Has an entry</li>
+        <li><span class="legend-diamond"></span> May need attention</li>
+      </ul>
+      <p class="hint">Tap a day to view or add that day's log.</p>
     </section>
 
     <!-- ============ DAILY LOG ============ -->
     <section id="tab-log" class="panel" hidden>
       <h2 id="log-date"></h2>
-      <form id="log-form" class="card">
-        <label class="field">
-          <span>Sleep last night: <output id="sleep-out"></output></span>
-          <input id="sleep" type="range" min="0" max="14" step="0.5" />
-        </label>
+      <form id="log-form">
 
-        <label class="field">
-          <span>Patient's mood: <output id="mood-patient-out"></output></span>
-          <input id="mood-patient" type="range" min="1" max="5" step="1" />
-        </label>
+        <div class="card">
+          <h3>Sleep, last night</h3>
+          <div class="field">
+            <span class="field-label">Hours slept</span>
+            <div class="stepper">
+              <button id="sleep-minus" class="icon-btn" type="button" aria-label="Less sleep">−</button>
+              <output id="sleep-out" for="sleep-minus sleep-plus"></output>
+              <button id="sleep-plus" class="icon-btn" type="button" aria-label="More sleep">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="sleep-quality-label">How well did they sleep?</span>
+            <div id="sleep-quality" class="segment" role="group" aria-labelledby="sleep-quality-label"></div>
+          </div>
+          <div class="field">
+            <span class="field-label">Night wakings</span>
+            <div class="stepper">
+              <button id="wake-minus" class="icon-btn" type="button" aria-label="Fewer wakings">−</button>
+              <output id="wake-out" for="wake-minus wake-plus"></output>
+              <button id="wake-plus" class="icon-btn" type="button" aria-label="More wakings">+</button>
+            </div>
+          </div>
+          <button id="wander-toggle" class="toggle-btn" type="button" aria-pressed="false"></button>
+        </div>
 
-        <label class="field">
-          <span>Caregiver's mood: <output id="mood-caregiver-out"></output></span>
-          <input id="mood-caregiver" type="range" min="1" max="5" step="1" />
-        </label>
-
-        <div class="field">
-          <span>Missed medication doses</span>
-          <div class="counter">
-            <button id="meds-minus" class="icon-btn" type="button" aria-label="Decrease">−</button>
-            <input id="missed-meds" type="number" min="0" value="0" aria-label="Missed doses" />
-            <button id="meds-plus" class="icon-btn" type="button" aria-label="Increase">+</button>
+        <div class="card">
+          <h3>Forgotten or lost skills today</h3>
+          <p class="hint">Tap each time you notice one. The doctor summary counts them for you.</p>
+          <div id="skill-grid" class="skill-grid"></div>
+          <div class="field skill-custom">
+            <span class="field-label">Something else?</span>
+            <div class="skill-row">
+              <input id="skill-input" type="text" list="skill-suggestions" placeholder="e.g. Brushing teeth" aria-label="Another skill" />
+              <button id="skill-add" class="btn secondary" type="button">Add</button>
+            </div>
+            <datalist id="skill-suggestions"></datalist>
           </div>
         </div>
 
-        <div class="field">
-          <span>Forgotten or lost skills today</span>
-          <div class="skill-row">
-            <input id="skill-input" type="text" list="skill-suggestions" placeholder="e.g. Using the TV remote" />
-            <button id="skill-add" class="btn secondary" type="button">Add</button>
+        <div class="card">
+          <h3>Mood</h3>
+          <div class="field">
+            <span class="field-label" id="mood-patient-label">Patient's mood: <output id="mood-patient-out"></output></span>
+            <div id="mood-patient" class="segment" role="group" aria-labelledby="mood-patient-label"></div>
           </div>
-          <datalist id="skill-suggestions"></datalist>
-          <ul id="skill-list" class="chips"></ul>
+          <div class="field">
+            <span class="field-label" id="mood-caregiver-label">Your mood: <output id="mood-caregiver-out"></output></span>
+            <div id="mood-caregiver" class="segment" role="group" aria-labelledby="mood-caregiver-label"></div>
+          </div>
+          <p class="hint scale-hint"><span>1 · Very low</span><span>5 · Very good</span></p>
         </div>
 
-        <label class="field">
-          <span>Notes</span>
-          <textarea id="notes" rows="3" placeholder="Anything else worth remembering about today"></textarea>
-        </label>
-
-        <div class="actions">
-          <button class="btn" type="submit">Save entry</button>
-          <button id="log-delete" class="btn danger" type="button" hidden>Delete entry</button>
-          <span id="log-status" class="status" role="status"></span>
+        <div class="card">
+          <div class="field">
+            <span class="field-label">Missed medication doses</span>
+            <div class="stepper">
+              <button id="meds-minus" class="icon-btn" type="button" aria-label="Decrease">−</button>
+              <input id="missed-meds" type="number" min="0" value="0" aria-label="Missed doses" />
+              <button id="meds-plus" class="icon-btn" type="button" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-label">Notes</span>
+            <textarea id="notes" rows="3" placeholder="Anything else worth remembering about today"></textarea>
+          </label>
+          <div class="actions">
+            <button class="btn big" type="submit">Save entry</button>
+            <button id="log-delete" class="btn danger" type="button" hidden>Delete entry</button>
+            <span id="log-status" class="status" role="status"></span>
+          </div>
         </div>
       </form>
+    </section>
+
+    <!-- ============ LIBRARY ============ -->
+    <section id="tab-library" class="panel" hidden>
+      <h2>Library</h2>
+
+      <article class="card support-card">
+        <h3>Support for you</h3>
+        <p>The Alzheimer's Association runs a free 24/7 helpline for caregivers: <strong>1-800-272-3900</strong>.</p>
+        <p><a href="https://www.alz.org/help-support/caregiving" target="_blank" rel="noopener">Alzheimer's Association caregiving resources</a></p>
+      </article>
+
+      <label class="search">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="lib-search" type="search" placeholder="Search sundowning, diet, therapies" aria-label="Search the library" />
+      </label>
+      <div id="lib-filters" class="chip-row" role="group" aria-label="Filter the library">
+        <button class="chip-btn" data-filter="all" type="button" aria-pressed="true">All</button>
+        <button class="chip-btn" data-filter="research" type="button" aria-pressed="false">Research</button>
+        <button class="chip-btn" data-filter="care" type="button" aria-pressed="false">Care tips</button>
+        <button class="chip-btn" data-filter="you" type="button" aria-pressed="false">For you</button>
+        <button class="chip-btn" data-filter="saved" type="button" aria-pressed="false">Saved</button>
+      </div>
+      <p id="lib-count" class="hint" role="status"></p>
+      <div id="lib-list"></div>
+      <p class="hint">Placeholder content. Replace the items in library.js with material your team has curated from trusted sources.</p>
     </section>
 
     <!-- ============ DOCTOR SUMMARY ============ -->
     <section id="tab-summary" class="panel" hidden>
       <h2>Summary for the doctor</h2>
       <div class="range-buttons no-print">
-        <button class="btn secondary range active" data-days="7" type="button">Last 7 days</button>
-        <button class="btn secondary range" data-days="30" type="button">Last 30 days</button>
-        <button class="btn secondary range" data-days="90" type="button">Last 90 days</button>
+        <button class="btn secondary range active" data-days="7" type="button" aria-pressed="true">Last 7 days</button>
+        <button class="btn secondary range" data-days="30" type="button" aria-pressed="false">Last 30 days</button>
+        <button class="btn secondary range" data-days="90" type="button" aria-pressed="false">Last 90 days</button>
       </div>
       <div id="summary-content" class="card"></div>
+      <p class="hint">These are the caregiver's observations, shared to help the doctor. They are not a diagnosis.</p>
       <div class="actions no-print">
-        <button id="print-summary" class="btn" type="button">Print summary</button>
+        <button id="print-summary" class="btn big" type="button">Print or save as PDF</button>
       </div>
-    </section>
-
-    <!-- ============ REMINDERS ============ -->
-    <section id="tab-reminders" class="panel" hidden>
-      <h2>Daily reminders</h2>
-      <form id="reminder-form" class="card reminder-form">
-        <input id="reminder-time" type="time" required aria-label="Time" />
-        <input id="reminder-label" type="text" placeholder="e.g. Donepezil 10 mg" required aria-label="Reminder" />
-        <select id="reminder-category" aria-label="Category">
-          <option value="medication">Medication</option>
-          <option value="hydration">Hydration</option>
-          <option value="diet">Diet</option>
-          <option value="exercise">Movement</option>
-        </select>
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <ul id="reminder-list" class="reminder-list"></ul>
-      <p class="hint">For now these show in the app only. Phone notifications come later, once there's a backend or service worker.</p>
-    </section>
-
-    <!-- ============ INFO ============ -->
-    <section id="tab-info" class="panel" hidden>
-      <h2>Information</h2>
-      <p class="hint">Placeholder content. Replace with material your team has curated from trusted sources.</p>
-
-      <article class="card">
-        <h3>Support for you</h3>
-        <p>The Alzheimer's Association runs a free 24/7 helpline for caregivers: <strong>1-800-272-3900</strong>.</p>
-        <p><a href="https://www.alz.org/help-support/caregiving" target="_blank" rel="noopener">Alzheimer's Association caregiving resources</a></p>
-      </article>
-
-      <article class="card">
-        <h3>Caregiver wellbeing tips</h3>
-        <ul>
-          <li>Placeholder tip: take short breaks when another person can cover.</li>
-          <li>Placeholder tip: ask about local respite care options.</li>
-        </ul>
-      </article>
     </section>
   </main>
 
@@ -141,5 +199,28 @@
     <button id="load-sample" class="link-btn" type="button">Load sample data (for testing)</button>
     <button id="clear-data" class="link-btn" type="button">Clear all data</button>
   </footer>
+
+  <nav class="tabs no-print" aria-label="Main sections">
+    <button class="tab active" data-tab="today" type="button" aria-current="page">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="tab" data-tab="calendar" type="button">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span>Calendar</span>
+    </button>
+    <button class="tab" data-tab="log" type="button">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Log</span>
+    </button>
+    <button class="tab" data-tab="library" type="button">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>
+      <span>Library</span>
+    </button>
+    <button class="tab" data-tab="summary" type="button" aria-label="Doctor summary">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V10M12 21V4M19 21v-7"/></svg>
+      <span>Summary</span>
+    </button>
+  </nav>
 </body>
 </html>
